@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en" style="background:#0a0c10;">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fennecs Dev Group</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0c10;
+      --surface: #111418;
+      --border: #1e2330;
+      --accent: #e8c84a;
+      --accent2: #4ad4e8;
+      --text: #d6dae6;
+      --muted: #5a6070;
+      --white: #f0f2f8;
+    }
+
+    html { scroll-behavior: smooth; background: #0a0c10; }
+
+    body {
+      background: #0a0c10;
+      color: #d6dae6;
+      font-family: 'Syne', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* CUSTOM CURSOR */
+    .cursor {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: #e8c84a;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width 0.2s, height 0.2s;
+      mix-blend-mode: difference;
+    }
+    .cursor-ring {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(232,200,74,0.45);
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: left 0.1s ease, top 0.1s ease, width 0.25s, height 0.25s;
+    }
+
+    /* PARTICLES */
+    #particles {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* GRID BACKGROUND */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-color: #0a0c10;
+      background-image:
+        linear-gradient(rgba(232,200,74,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(232,200,74,0.035) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 48px;
+      background: rgba(10,12,16,0.93);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid #1e2330;
+      transition: padding 0.3s;
+    }
+    nav.scrolled { padding: 11px 48px; }
+
+    .nav-logo {
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: 1rem;
+      color: #e8c84a;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+    }
+
+    .nav-links { display: flex; gap: 26px; list-style: none; }
+    .nav-links a {
+      color: #5a6070;
+      text-decoration: none;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+      position: relative;
+      padding-bottom: 3px;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 1px;
+      background: #e8c84a;
+      transform: scaleX(0);
+      transition: transform 0.25s;
+    }
+    .nav-links a:hover { color: #e8c84a; }
+    .nav-links a:hover::after { transform: scaleX(1); }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 120px 32px 80px;
+      overflow: hidden;
+    }
+
+    .hero-orb {
+      position: absolute;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(232,200,74,0.07) 0%, transparent 70%);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      animation: orbPulse 4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes orbPulse {
+      0%,100% { transform: translate(-50%,-50%) scale(1); opacity: 0.6; }
+      50% { transform: translate(-50%,-50%) scale(1.18); opacity: 1; }
+    }
+
+    .hero-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      color: #4ad4e8;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.1s forwards;
+    }
+
+    .hero h1 {
+      font-size: clamp(3rem, 8vw, 7rem);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: #f0f2f8;
+      margin-bottom: 8px;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.25s forwards;
+    }
+    .hero h1 span { color: #e8c84a; display: block; }
+
+    .typewriter {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.88rem;
+      color: #e8c84a;
+      margin: 18px 0 10px;
+      height: 22px;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.45s forwards;
+    }
+    .tw-cursor {
+      display: inline-block;
+      width: 2px; height: 1em;
+      background: #e8c84a;
+      margin-left: 3px;
+      vertical-align: middle;
+      animation: blink 0.85s step-end infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    .hero-sub {
+      font-size: 1.02rem;
+      color: #5a6070;
+      max-width: 490px;
+      line-height: 1.75;
+      margin: 18px auto 38px;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.5s forwards;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.62s forwards;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 13px 28px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: 1.5px solid transparent;
+      transition: all 0.22s;
+      cursor: pointer;
+    }
+    .btn-primary { background: #e8c84a; color: #0a0c10; border-color: #e8c84a; }
+    .btn-primary:hover { background: transparent; color: #e8c84a; }
+    .btn-secondary { background: transparent; color: #4ad4e8; border-color: #4ad4e8; }
+    .btn-secondary:hover { background: #4ad4e8; color: #0a0c10; }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 36px; left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.62rem;
+      color: #5a6070;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.9s forwards;
+    }
+    .scroll-hint::after {
+      content: '';
+      display: block;
+      width: 1px; height: 38px;
+      background: #5a6070;
+      margin: 10px auto 0;
+      animation: scrollLine 1.5s 1s infinite;
+    }
+    @keyframes scrollLine {
+      0% { opacity:0; transform:scaleY(0); transform-origin:top; }
+      50% { opacity:1; transform:scaleY(1); transform-origin:top; }
+      100% { opacity:0; transform:scaleY(1); transform-origin:bottom; }
+    }
+
+    /* TICKER */
+    .ticker-wrap {
+      position: relative; z-index: 2;
+      overflow: hidden;
+      background: #0d0f14;
+      border-top: 1px solid #1e2330;
+      border-bottom: 1px solid #1e2330;
+      white-space: nowrap;
+    }
+    .ticker-track {
+      display: inline-flex;
+      animation: ticker 30s linear infinite;
+    }
+    .ticker-track:hover { animation-play-state: paused; }
+    .ticker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 38px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #5a6070;
+    }
+    .ticker-item .dot { width: 5px; height: 5px; border-radius: 50%; background: #e8c84a; flex-shrink: 0; }
+    .ticker-item.h1 { color: #e8c84a; }
+    .ticker-item.h2 { color: #4ad4e8; }
+    @keyframes ticker {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* STATS */
+    .stats-strip {
+      position: relative; z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #111418;
+      border-top: 1px solid #1e2330;
+      border-bottom: 1px solid #1e2330;
+    }
+    .stat-item {
+      padding: 48px 32px;
+      text-align: center;
+      border-right: 1px solid #1e2330;
+      transition: background 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-item:hover { background: #161a22; }
+    .stat-item::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #e8c84a, transparent);
+      transform: scaleX(0);
+      transition: transform 0.4s;
+    }
+    .stat-item:hover::after { transform: scaleX(1); }
+    .stat-num {
+      font-family: 'Space Mono', monospace;
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: #e8c84a;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      color: #5a6070;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    /* SECTIONS */
+    section {
+      position: relative; z-index: 1;
+      padding: 92px 48px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .section-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: #e8c84a;
+      margin-bottom: 13px;
+    }
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 2.9rem);
+      font-weight: 800;
+      color: #f0f2f8;
+      line-height: 1.1;
+      margin-bottom: 17px;
+    }
+    .section-desc {
+      color: #5a6070;
+      font-size: 0.98rem;
+      line-height: 1.8;
+      max-width: 530px;
+      margin-bottom: 50px;
+    }
+
+    /* SERVICES */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1px;
+      border: 1px solid #1e2330;
+      background: #1e2330;
+    }
+    .service-card {
+      background: #111418;
+      padding: 38px 30px;
+      transition: background 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+    .service-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #e8c84a, #4ad4e8);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.38s;
+    }
+    .service-card:hover { background: #161a22; }
+    .service-card:hover::before { transform: scaleX(1); }
+    .service-card-num {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.66rem;
+      color: #e8c84a;
+      letter-spacing: 0.2em;
+      margin-bottom: 16px;
+    }
+    .service-card h3 { font-size: 1.12rem; font-weight: 700; color: #f0f2f8; margin-bottom: 10px; }
+    .service-card p { font-size: 0.87rem; color: #5a6070; line-height: 1.72; }
+    .service-tag {
+      display: inline-block;
+      margin-top: 18px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #4ad4e8;
+      border: 1px solid #4ad4e8;
+      padding: 3px 9px;
+    }
+
+    /* DIVIDER */
+    .divider {
+      border: none;
+      border-top: 1px solid #1e2330;
+      margin: 0 48px;
+      position: relative; z-index: 1;
+    }
+
+    /* COMMISSIONS */
+    .commission-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1px;
+      border: 1px solid #1e2330;
+      background: #1e2330;
+    }
+    .commission-card {
+      background: #111418;
+      padding: 36px 30px;
+      transition: background 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .commission-card:hover { background: #161a22; }
+    .commission-card.featured { border-top: 2px solid #e8c84a; }
+    .commission-card.featured::before {
+      content: 'ACTIVE';
+      position: absolute;
+      top: 14px; right: 14px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.57rem;
+      letter-spacing: 0.18em;
+      color: #0a0c10;
+      background: #e8c84a;
+      padding: 3px 8px;
+    }
+    .commission-card-num {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.66rem;
+      color: #4ad4e8;
+      letter-spacing: 0.2em;
+      margin-bottom: 14px;
+    }
+    .commission-card h3 { font-size: 1.15rem; font-weight: 700; color: #f0f2f8; margin-bottom: 4px; }
+    .commission-type {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #e8c84a;
+      margin-bottom: 13px;
+    }
+    .commission-card p { font-size: 0.87rem; color: #5a6070; line-height: 1.75; }
+    .commission-status {
+      display: inline-block;
+      margin-top: 18px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border: 1px solid;
+    }
+    .status-open { color: #4ad4e8; border-color: #4ad4e8; }
+    .status-wip  { color: #e8c84a; border-color: #e8c84a; }
+
+    /* TEAM */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1px;
+      border: 1px solid #1e2330;
+      background: #1e2330;
+    }
+    .team-card {
+      background: #111418;
+      padding: 40px 26px;
+      text-align: center;
+      transition: background 0.25s;
+    }
+    .team-card:hover { background: #161a22; }
+    .team-avatar {
+      width: 68px; height: 68px;
+      border-radius: 50%;
+      background: #1e2330;
+      border: 2px solid #e8c84a;
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Mono', monospace;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #e8c84a;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .team-card:hover .team-avatar {
+      border-color: #4ad4e8;
+      box-shadow: 0 0 20px rgba(74,212,232,0.28);
+    }
+    .team-name { font-size: 0.98rem; font-weight: 700; color: #f0f2f8; margin-bottom: 4px; }
+    .team-role {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #4ad4e8;
+      margin-bottom: 11px;
+    }
+    .team-desc { font-size: 0.82rem; color: #5a6070; line-height: 1.65; }
+
+    /* PARTNERS */
+    .partners-row {
+      display: flex;
+      border: 1px solid #1e2330;
+    }
+    .partner-card {
+      flex: 1;
+      padding: 40px 34px;
+      background: #111418;
+      border-right: 1px solid #1e2330;
+      transition: background 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .partner-card:last-child { border-right: none; }
+    .partner-card::after {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 2px;
+      background: #e8c84a;
+      transform: scaleY(0);
+      transition: transform 0.35s;
+    }
+    .partner-card:hover { background: #161a22; }
+    .partner-card:hover::after { transform: scaleY(1); }
+    .partner-badge {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #5a6070;
+      margin-bottom: 9px;
+    }
+    .partner-card h3 { font-size: 1.45rem; font-weight: 800; color: #e8c84a; }
+    .partner-card p { margin-top: 9px; font-size: 0.87rem; color: #5a6070; line-height: 1.65; }
+
+    /* REVIEWS */
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1px;
+      border: 1px solid #1e2330;
+      background: #1e2330;
+    }
+    .review-card {
+      background: #111418;
+      padding: 34px;
+      transition: background 0.2s;
+    }
+    .review-card:hover { background: #161a22; }
+    .review-stars {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: #e8c84a;
+      letter-spacing: 0.1em;
+      margin-bottom: 13px;
+    }
+    .review-text { font-size: 0.88rem; color: #d6dae6; line-height: 1.78; margin-bottom: 20px; }
+    .review-author {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      color: #5a6070;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+    .review-author span { color: #4ad4e8; }
+
+    /* FAQ */
+    .faq-list { border: 1px solid #1e2330; overflow: hidden; }
+    .faq-item { border-bottom: 1px solid #1e2330; }
+    .faq-item:last-child { border-bottom: none; }
+    .faq-question {
+      width: 100%;
+      background: #111418;
+      border: none;
+      padding: 21px 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      cursor: pointer;
+      transition: background 0.2s;
+      text-align: left;
+    }
+    .faq-question:hover { background: #161a22; }
+    .faq-question span { font-family: 'Syne', sans-serif; font-size: 0.93rem; font-weight: 600; color: #f0f2f8; }
+    .faq-arrow {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      color: #e8c84a;
+      flex-shrink: 0;
+      transition: transform 0.28s;
+    }
+    .faq-item.open .faq-arrow { transform: rotate(90deg); }
+    .faq-answer {
+      background: #0d0f14;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.38s ease, padding 0.25s ease;
+      padding: 0 34px;
+    }
+    .faq-item.open .faq-answer { max-height: 200px; padding: 17px 34px 24px; }
+    .faq-answer p { font-size: 0.88rem; color: #5a6070; line-height: 1.82; }
+
+    /* DISCORD BANNER */
+    .discord-banner {
+      position: relative; z-index: 1;
+      background: #111418;
+      border-top: 1px solid #1e2330;
+      border-bottom: 1px solid #1e2330;
+      padding: 86px 48px;
+      text-align: center;
+      overflow: hidden;
+    }
+    .discord-banner::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 700px; height: 1px;
+      background: linear-gradient(90deg, transparent, #e8c84a, transparent);
+    }
+    .discord-banner::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 700px; height: 1px;
+      background: linear-gradient(90deg, transparent, #4ad4e8, transparent);
+    }
+    .discord-banner h2 { font-size: clamp(1.6rem, 3.5vw, 2.7rem); font-weight: 800; color: #f0f2f8; margin-bottom: 12px; }
+    .discord-banner p {
+      color: #5a6070;
+      font-size: 0.94rem;
+      margin-bottom: 32px;
+      max-width: 410px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.75;
+    }
+
+    /* FOOTER */
+    footer {
+      position: relative; z-index: 1;
+      padding: 34px 48px;
+      border-top: 1px solid #1e2330;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .footer-logo {
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: 0.83rem;
+      color: #e8c84a;
+      letter-spacing: 0.08em;
+    }
+    .footer-links { display: flex; gap: 22px; }
+    .footer-links a {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.63rem;
+      color: #5a6070;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: #e8c84a; }
+    .footer-note {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      color: #5a6070;
+      letter-spacing: 0.1em;
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in {
+      opacity: 0; transform: translateY(28px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .slide-left {
+      opacity: 0; transform: translateX(-32px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .slide-right {
+      opacity: 0; transform: translateX(32px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .fade-in.visible, .slide-left.visible, .slide-right.visible {
+      opacity: 1; transform: translate(0);
+    }
+
+    /* MOBILE */
+    @media (max-width: 768px) {
+      nav { padding: 14px 20px; }
+      .nav-links { gap: 12px; }
+      .nav-links a { font-size: 0.66rem; }
+      section { padding: 62px 20px; }
+      .divider { margin: 0 20px; }
+      .stats-strip { grid-template-columns: repeat(2,1fr); }
+      .partners-row { flex-direction: column; }
+      .partner-card { border-right: none; border-bottom: 1px solid #1e2330; }
+      footer { padding: 26px 20px; flex-direction: column; align-items: flex-start; }
+      .discord-banner { padding: 62px 20px; }
+      .faq-question { padding: 17px 18px; }
+      .faq-answer { padding: 0 18px; }
+      .faq-item.open .faq-answer { padding: 13px 18px 20px; }
+      .cursor, .cursor-ring { display: none; }
+    }
+  </style>
+</head>
+<body style="background:#0a0c10;min-height:100vh;">
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+  <canvas id="particles"></canvas>
+
+  <!-- NAV -->
+  <nav id="navbar">
+    <a href="#" class="nav-logo">FENNECS DEV</a>
+    <ul class="nav-links">
+      <li><a href="#services">Services</a></li>
+      <li><a href="#commissions">Commissions</a></li>
+      <li><a href="#team">Team</a></li>
+      <li><a href="#partners">Partners</a></li>
+      <li><a href="#reviews">Reviews</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#community">Community</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-orb"></div>
+    <p class="hero-tag">Roblox Development Studio</p>
+    <h1>Fennecs<span>Dev Group</span></h1>
+    <div class="typewriter"><span id="tw-text"></span><span class="tw-cursor"></span></div>
+    <p class="hero-sub">Building polished Roblox games and animations. Specialists in Moon Animator and Roblox Studio production.</p>
+    <div class="hero-actions">
+      <a href="#services" class="btn btn-primary">Our Services</a>
+      <a href="https://discord.gg/Zw3whmecT" target="_blank" class="btn btn-secondary">Discord Server</a>
+    </div>
+    <div class="scroll-hint">scroll</div>
+  </div>
+
+  <!-- TICKER -->
+  <div class="ticker-wrap">
+    <div class="ticker-track">
+      <span class="ticker-item h1"><span class="dot"></span>New Update Live</span>
+      <span class="ticker-item"><span class="dot"></span>Moon Animator Combat Rig Pack</span>
+      <span class="ticker-item h2"><span class="dot"></span>Slap Ascension In Progress</span>
+      <span class="ticker-item"><span class="dot"></span>Roblox Studio Map Build Delivered</span>
+      <span class="ticker-item h1"><span class="dot"></span>Partner: RBLX Hub</span>
+      <span class="ticker-item"><span class="dot"></span>Lua Datastore System Completed</span>
+      <span class="ticker-item h2"><span class="dot"></span>Join the Discord Server</span>
+      <span class="ticker-item"><span class="dot"></span>Walk Cycle Rig Released</span>
+      <span class="ticker-item h1"><span class="dot"></span>Fennecs Dev Group</span>
+      <span class="ticker-item"><span class="dot"></span>Moon Animator Combat Rig Pack</span>
+      <span class="ticker-item h2"><span class="dot"></span>Slap Ascension In Progress</span>
+      <span class="ticker-item"><span class="dot"></span>Roblox Studio Map Build Delivered</span>
+      <span class="ticker-item h1"><span class="dot"></span>Partner: RBLX Hub</span>
+      <span class="ticker-item"><span class="dot"></span>Lua Datastore System Completed</span>
+      <span class="ticker-item h2"><span class="dot"></span>Join the Discord Server</span>
+      <span class="ticker-item"><span class="dot"></span>Walk Cycle Rig Released</span>
+      <span class="ticker-item h1"><span class="dot"></span>Fennecs Dev Group</span>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-strip">
+    <div class="stat-item">
+      <div class="stat-num" data-target="40">0</div>
+      <div class="stat-label">Commissions Done</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" data-target="12">0</div>
+      <div class="stat-label">Games Built</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" data-target="6">0</div>
+      <div class="stat-label">Team Members</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" data-target="100">0</div>
+      <div class="stat-label">Client Satisfaction %</div>
+    </div>
+  </div>
+
+  <hr class="divider" />
+
+  <!-- SERVICES -->
+  <section id="services">
+    <p class="section-label fade-in">What We Do</p>
+    <h2 class="section-title fade-in">Roblox Studio and Moon Animator specialists.</h2>
+    <p class="section-desc fade-in">We handle every layer of Roblox development, from clean scripting to frame-perfect animation work in Moon Animator.</p>
+    <div class="services-grid">
+      <div class="service-card fade-in">
+        <p class="service-card-num">01</p>
+        <h3>Moon Animator Rigs</h3>
+        <p>Custom character rigs and keyframed animation sequences built in Moon Animator. Walk cycles, cutscenes, combat, and more.</p>
+        <span class="service-tag">Animation</span>
+      </div>
+      <div class="service-card fade-in">
+        <p class="service-card-num">02</p>
+        <h3>Roblox Studio Builds</h3>
+        <p>Full map and environment builds inside Roblox Studio. Detailed, optimized, and built to match your game aesthetic.</p>
+        <span class="service-tag">Building</span>
+      </div>
+      <div class="service-card fade-in">
+        <p class="service-card-num">03</p>
+        <h3>Scripting and Systems</h3>
+        <p>Lua scripting for game systems, UI, combat frameworks, datastores, and custom mechanics that feel polished.</p>
+        <span class="service-tag">Scripting</span>
+      </div>
+      <div class="service-card fade-in">
+        <p class="service-card-num">04</p>
+        <h3>Cutscene Production</h3>
+        <p>Full cinematic cutscenes using Moon Animator, camera sequences, and tween animation pipelines inside Roblox Studio.</p>
+        <span class="service-tag">Cinematic</span>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- COMMISSIONS -->
+  <section id="commissions">
+    <p class="section-label fade-in">Commissions</p>
+    <h2 class="section-title fade-in">Current and open work.</h2>
+    <p class="section-desc fade-in">Projects we are actively working on or accepting commissions for. Reach out on Discord to get started.</p>
+    <div class="commission-grid">
+      <div class="commission-card featured slide-left">
+        <p class="commission-card-num">WIP</p>
+        <h3>Slap Ascension</h3>
+        <p class="commission-type">Slap Tower Game</p>
+        <p>A Roblox slap tower game currently in active development. Players climb floors by slapping their way through increasingly difficult stages. Full Studio build, animation rigs, and game systems handled by Fennecs Dev Group.</p>
+        <span class="commission-status status-wip">In Progress</span>
+      </div>
+      <div class="commission-card fade-in">
+        <p class="commission-card-num">01</p>
+        <h3>Moon Animator Packs</h3>
+        <p class="commission-type">Animation Commission</p>
+        <p>Custom animation sets for your Roblox game. Combat, idle, movement, and cinematic sequences. Priced per rig or per set.</p>
+        <span class="commission-status status-open">Open</span>
+      </div>
+      <div class="commission-card fade-in">
+        <p class="commission-card-num">02</p>
+        <h3>Studio Map Builds</h3>
+        <p class="commission-type">Environment Commission</p>
+        <p>Full environment and map builds inside Roblox Studio. Optimized for performance and designed to fit your game aesthetic.</p>
+        <span class="commission-status status-open">Open</span>
+      </div>
+      <div class="commission-card slide-right">
+        <p class="commission-card-num">03</p>
+        <h3>Lua Scripting</h3>
+        <p class="commission-type">Scripting Commission</p>
+        <p>Game systems, UI, combat, datastores, and custom mechanics. Clean, commented code ready to drop into your project.</p>
+        <span class="commission-status status-open">Open</span>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- TEAM -->
+  <section id="team">
+    <p class="section-label fade-in">The Team</p>
+    <h2 class="section-title fade-in">Who builds at Fennecs.</h2>
+    <p class="section-desc fade-in">A dedicated group of Roblox developers working together across animation, building, and scripting.</p>
+    <div class="team-grid">
+      <div class="team-card fade-in">
+        <div class="team-avatar">FD</div>
+        <div class="team-name">FennecsDev</div>
+        <div class="team-role">Founder / Lead</div>
+        <div class="team-desc">Oversees all projects, handles commissions, and manages the group direction.</div>
+      </div>
+      <div class="team-card fade-in">
+        <div class="team-avatar">AN</div>
+        <div class="team-name">AnimX</div>
+        <div class="team-role">Lead Animator</div>
+        <div class="team-desc">Specializes in Moon Animator rigs and full combat animation production.</div>
+      </div>
+      <div class="team-card fade-in">
+        <div class="team-avatar">BL</div>
+        <div class="team-name">BuildLox</div>
+        <div class="team-role">Senior Builder</div>
+        <div class="team-desc">Creates detailed maps and environments inside Roblox Studio.</div>
+      </div>
+      <div class="team-card fade-in">
+        <div class="team-avatar">SC</div>
+        <div class="team-name">ScriptCo</div>
+        <div class="team-role">Lua Developer</div>
+        <div class="team-desc">Writes clean game systems, UI scripts, and datastores for Roblox projects.</div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- PARTNERS -->
+  <section id="partners">
+    <p class="section-label fade-in">Partners</p>
+    <h2 class="section-title fade-in">Groups we work with.</h2>
+    <p class="section-desc fade-in">Trusted partnerships built inside the Roblox developer community.</p>
+    <div class="partners-row fade-in">
+      <div class="partner-card">
+        <p class="partner-badge">Official Partner</p>
+        <h3>RBLX Hub</h3>
+        <p>A trusted Roblox community hub. We collaborate with RBLX Hub on developer resources, group projects, and community outreach.</p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- REVIEWS -->
+  <section id="reviews">
+    <p class="section-label fade-in">Reviews</p>
+    <h2 class="section-title fade-in">What developers say.</h2>
+    <p class="section-desc fade-in">Feedback from clients and collaborators inside the Roblox development community.</p>
+    <div class="reviews-grid">
+      <div class="review-card fade-in">
+        <p class="review-stars">* * * * *</p>
+        <p class="review-text">Fennecs built an entire animation set for our combat game. The Moon Animator work was clean and the rigs were exactly what we needed. Fast turnaround too.</p>
+        <p class="review-author">DevUser_Kira <span>/ Roblox Developer</span></p>
+      </div>
+      <div class="review-card fade-in">
+        <p class="review-stars">* * * * *</p>
+        <p class="review-text">The map build came out better than expected. They understood the brief right away and delivered something that runs smoothly inside Studio with no lag issues.</p>
+        <p class="review-author">StudioBuilder_Zak <span>/ Game Dev</span></p>
+      </div>
+      <div class="review-card fade-in">
+        <p class="review-stars">* * * * *</p>
+        <p class="review-text">Needed a cutscene done for an opening sequence. Fennecs handled the whole pipeline, camera work, animation timing, and even helped with the scripting side.</p>
+        <p class="review-author">MapleGames_Rex <span>/ Studio Owner</span></p>
+      </div>
+      <div class="review-card fade-in">
+        <p class="review-stars">* * * * *</p>
+        <p class="review-text">Solid group. Communication was clear throughout and they kept me updated. The final Lua scripts were well commented and easy to work with going forward.</p>
+        <p class="review-author">CodeDev_Aly <span>/ Lead Scripter</span></p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- FAQ -->
+  <section id="faq">
+    <p class="section-label fade-in">FAQ</p>
+    <h2 class="section-title fade-in">Common questions.</h2>
+    <p class="section-desc fade-in">Everything you need to know before commissioning Fennecs Dev Group.</p>
+    <div class="faq-list fade-in">
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          <span>How do I commission Fennecs Dev Group?</span>
+          <span class="faq-arrow">&#9658;</span>
+        </button>
+        <div class="faq-answer"><p>Join our Discord server and open a commission ticket. We will discuss your project, timeline, and pricing there. The link is at the bottom of this page.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          <span>What is Slap Ascension?</span>
+          <span class="faq-arrow">&#9658;</span>
+        </button>
+        <div class="faq-answer"><p>Slap Ascension is a Roblox slap tower game in development by Fennecs Dev Group. Players progress through floors by slapping enemies and obstacles in an escalating tower challenge. More details coming soon.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          <span>Do you do Moon Animator work only or full development?</span>
+          <span class="faq-arrow">&#9658;</span>
+        </button>
+        <div class="faq-answer"><p>Both. We handle animation only commissions through Moon Animator, and we also do full development including Studio builds, scripting, and cinematic cutscenes.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          <span>How long does a commission take?</span>
+          <span class="faq-arrow">&#9658;</span>
+        </button>
+        <div class="faq-answer"><p>Timelines depend on scope. Simple animation packs can be a few days. Full map builds or game systems can take one to two weeks. We keep you updated throughout.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          <span>What games do you work on?</span>
+          <span class="faq-arrow">&#9658;</span>
+        </button>
+        <div class="faq-answer"><p>We work on all types of Roblox games including RPGs, fighting games, tower games, and simulators. Current active project is Slap Ascension.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- DISCORD BANNER -->
+  <div class="discord-banner" id="community">
+    <h2>Join the Community</h2>
+    <p>Connect with the Fennecs Dev Group on Discord. Ask questions, share work, and stay up to date with what we are building.</p>
+    <a href="https://discord.gg/Zw3whmecT" target="_blank" class="btn btn-primary">Join the Server</a>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <span class="footer-logo">FENNECS DEV GROUP</span>
+    <div class="footer-links">
+      <a href="#services">Services</a>
+      <a href="#team">Team</a>
+      <a href="#commissions">Commissions</a>
+      <a href="https://discord.gg/Zw3whmecT" target="_blank">Discord</a>
+    </div>
+    <span class="footer-note">Roblox Studio / Moon Animator Development</span>
+  </footer>
+
+  <script>
+    // CUSTOM CURSOR
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top = e.clientY + 'px';
+      ring.style.left = e.clientX + 'px';
+      ring.style.top = e.clientY + 'px';
+    });
+    document.querySelectorAll('a,button,.service-card,.review-card,.commission-card,.team-card,.partner-card').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.style.width = '20px'; cursor.style.height = '20px';
+        ring.style.width = '52px'; ring.style.height = '52px';
+      });
+      el.addEventListener('mouseleave', () => {
+        cursor.style.width = '12px'; cursor.style.height = '12px';
+        ring.style.width = '36px'; ring.style.height = '36px';
+      });
+    });
+
+    // FLOATING PARTICLES
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    let W = canvas.width = window.innerWidth;
+    let H = canvas.height = window.innerHeight;
+    window.addEventListener('resize', () => { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; });
+    const pts = Array.from({length: 50}, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      vx: (Math.random() - 0.5) * 0.28,
+      vy: (Math.random() - 0.5) * 0.28,
+      r: Math.random() * 1.4 + 0.4,
+      a: Math.random() * 0.5 + 0.1
+    }));
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      pts.forEach(p => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+        if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(232,200,74,${p.a * 0.3})`;
+        ctx.fill();
+      });
+      pts.forEach((a, i) => pts.slice(i + 1).forEach(b => {
+        const dx = a.x - b.x, dy = a.y - b.y;
+        const d = Math.sqrt(dx * dx + dy * dy);
+        if (d < 115) {
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = `rgba(232,200,74,${(1 - d / 115) * 0.07})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }));
+      requestAnimationFrame(draw);
+    }
+    draw();
+
+    // TYPEWRITER
+    const phrases = ['Moon Animator specialists.', 'Roblox Studio builders.', 'Lua scripting experts.', 'Cutscene producers.', 'Building Slap Ascension.'];
+    let pi = 0, ci = 0, del = false;
+    const twEl = document.getElementById('tw-text');
+    function type() {
+      const phrase = phrases[pi];
+      if (!del) {
+        twEl.textContent = phrase.slice(0, ++ci);
+        if (ci === phrase.length) { del = true; setTimeout(type, 1800); return; }
+      } else {
+        twEl.textContent = phrase.slice(0, --ci);
+        if (ci === 0) { del = false; pi = (pi + 1) % phrases.length; }
+      }
+      setTimeout(type, del ? 42 : 78);
+    }
+    setTimeout(type, 1300);
+
+    // NAV SHRINK
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 55);
+    });
+
+    // SCROLL REVEAL
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.fade-in,.slide-left,.slide-right').forEach(el => obs.observe(el));
+
+    // STATS COUNTER
+    const statsObs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          const el = e.target, target = +el.dataset.target;
+          let n = 0;
+          const step = Math.max(1, Math.ceil(target / 50));
+          const t = setInterval(() => {
+            n += step;
+            if (n >= target) { el.textContent = target + '+'; clearInterval(t); }
+            else el.textContent = n;
+          }, 28);
+          statsObs.unobserve(el);
+        }
+      });
+    }, { threshold: 0.5 });
+    document.querySelectorAll('.stat-num').forEach(el => statsObs.observe(el));
+
+    // FAQ
+    function toggleFaq(btn) {
+      const item = btn.closest('.faq-item');
+      const open = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+      if (!open) item.classList.add('open');
+    }
+  </script>
+
+</body>
+</html>
